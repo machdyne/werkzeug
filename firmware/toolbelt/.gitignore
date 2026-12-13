@@ -1,0 +1,5 @@
+build/
+test/tb_test
+test/mkimage
+test/*.o
+test/emu/rp2040js/
