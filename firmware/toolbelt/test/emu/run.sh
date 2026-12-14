@@ -7,7 +7,8 @@
 # and 1 MB chips. Needs: node 18 or later, git, the firmware built in
 # ../../build (cmake), and a C compiler (for ../mkimage).
 #
-#   test/emu/run.sh                 (RP2040JS=dir: an rp2040js checkout to use)
+#   test/emu/run.sh                 (RP2040JS=dir: an rp2040js checkout to use;
+#                                    BASIC_UF2=...: Machdyne BASIC as an app, below)
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 TB=$(cd "$HERE/../.." && pwd)
@@ -40,4 +41,23 @@ TB_IMAGE="$W/t2_4m.img" TB_OFF=$((0x3E0000)) TB_LAYOUT=4m npx tsx demo/tb-scenar
 FLASH_MB=4 TB_IMAGE="$W/t0_4m.img" TB_OFF=$((0x3E0000)) TB_LAYOUT=4m npx tsx demo/tb-scenario2.ts || fail=1
 FLASH_MB=1 TB_IMAGE="$W/t0_1m.img" TB_OFF=$((0xE0000)) TB_LAYOUT=1m npx tsx demo/tb-scenario2.ts || fail=1
 TB_IMAGE="$W/t2_4m.img" npx tsx demo/tb-scenario3.ts || fail=1
+
+# Machdyne BASIC as an app (optional; machdyne/basic targets/werkzeug, built
+# with -DPICO_BOARD=machdyne_werkzeug): BASIC_UF2 the default build, and if
+# given BASIC_1M_UF2 (-DWZ_FLASH_1MB=ON) and BASIC_UPPER_UF2 (-DWZ_TOOLBELT=OFF)
+if [ -n "$BASIC_UF2" ]; then
+	bimg() { cp "$2" "$W/werkzeug.uf2"; "$TB/test/mkimage" $1 "$3" \
+		"CONFIG.TXT=$(printf 'timeout = 0\r\ndefault = werkzeug.uf2\r\n')" apps/werkzeug.uf2="$W/werkzeug.uf2" >/dev/null; }
+	bimg 4m "$BASIC_UF2" "$W/b4.img"
+	FLASH_MB=4 EXPECT=run TB_IMAGE="$W/b4.img" npx tsx demo/tb-basic.ts || fail=1
+	bimg 1m "$BASIC_UF2" "$W/b1.img"
+	FLASH_MB=1 EXPECT=refused TB_IMAGE="$W/b1.img" npx tsx demo/tb-basic.ts || fail=1
+	if [ -n "$BASIC_1M_UF2" ]; then
+		bimg 1m "$BASIC_1M_UF2" "$W/b1s.img"
+		FLASH_MB=1 EXPECT=run TB_IMAGE="$W/b1s.img" npx tsx demo/tb-basic.ts || fail=1
+	fi
+	if [ -n "$BASIC_UPPER_UF2" ]; then
+		FLASH_MB=4 OLD="$BASIC_UPPER_UF2" NEW="$BASIC_UF2" npx tsx demo/tb-basic2.ts || fail=1
+	fi
+fi
 [ $fail = 0 ] && echo "emulator tests: all passed" || { echo "emulator tests: FAILED"; exit 1; }

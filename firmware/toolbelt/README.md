@@ -160,7 +160,8 @@ size it was built for. It never erases or writes its own area.
 | Müsli (`dev_musli`, for ldprog) | `firmware/musli.uf2` | none | yes | yes |
 | atio, test_gpio, test_usb_host | source only: build unchanged | none | yes | yes |
 | MicroPython | `firmware/micropython.uf2` | littlefs at 0x0A0000, 384 KB (declared in its image) | yes | no: it fills a 1 MB board alone |
-| Machdyne BASIC | its releases (`werkzeug.uf2`) | its files in the upper half of the flash: where the drive is | refused (below) | refused |
+| Machdyne BASIC (with Toolbelt support, 2026-12) | built from machdyne/basic `targets/werkzeug` | its files at 0x020000, 896 KB (declared in its image); the 1 MB build (`-DWZ_FLASH_1MB=ON`): 128 KB | yes | the 1 MB build |
+| Machdyne BASIC before Toolbelt support | older `werkzeug.uf2` | its files in the upper half of the flash: where the drive is | refused (below) | refused |
 
 What Toolbelt checks before it lists an app as runnable: an RP2040 image, built
 for the start of flash, with the Pico SDK's standard boot2 (by its checksum and
@@ -173,12 +174,14 @@ saves the data area to `data/APP.bin` when another app is started (only if it
 changed; through a temporary file, so a failed save keeps the old copy) and puts
 it back when the app returns. With no saved copy the area starts erased.
 
-**Machdyne BASIC** keeps its files in the upper half of the flash without
-declaring them, which is where the drive and Toolbelt are. Toolbelt refuses its
-stock image (recognised by its program name, `werkzeug`, with no data area
-declared). The fix belongs in BASIC's `targets/werkzeug/layout.h`: keep the files
-inside the active area when Toolbelt is present, and declare them
-(`bi_decl(bi_block_device(...))`, as MicroPython does). Toolbelt then accepts it.
+**Machdyne BASIC** before Toolbelt support kept its files in the upper half of
+the flash without declaring them, which is where the drive and Toolbelt are.
+Toolbelt refuses such an image (recognised by its program name, `werkzeug`, with
+no data area declared). BASIC now keeps its files right after its code, inside
+the active area, and declares them (`bi_decl(bi_block_device(...))`, as
+MicroPython does; machdyne/basic `docs/targets.md`), so Toolbelt runs it and,
+with `keep-data`, keeps its files. The same image runs without Toolbelt; there
+it also finds files an older build left in the upper half.
 
 **For apps that want to return to the menu**: write `0x544D4E55` to watchdog
 scratch register 0 and its complement to register 1, then reset through the

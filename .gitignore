@@ -1,0 +1,38 @@
+# Build outputs, anywhere in the repo. The published firmwares in firmware/
+# (*.uf2) stay tracked: they are what the README links to.
+
+# CMake / Pico SDK builds
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+_deps/
+generated/
+
+# compiler and linker outputs
+*.o
+*.a
+*.elf
+*.bin
+*.hex
+*.map
+*.dis
+*.lst
+
+# UF2s: only the published ones in firmware/
+*.uf2
+!/firmware/*.uf2
+
+# Toolbelt's host tests and emulator test
+firmware/toolbelt/test/tb_test
+firmware/toolbelt/test/mkimage
+firmware/toolbelt/test/emu/rp2040js/
+node_modules/
+
+# editors and systems
+.DS_Store
+._*
+*~
+*.swp
+.vscode/

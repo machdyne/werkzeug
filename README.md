@@ -16,7 +16,7 @@ The firmware can be updated by pressing the RESET button while holding down the 
 
 | Firmware | Description |
 | --------- | ----------- |
-| [Werkzeug Toolbelt](firmware/toolbelt/README.md) | Boot manager: keeps the firmwares below on the board as files on a USB drive, and starts the one chosen from a menu or with the BOOT button; install with toolbelt.uf2 |
+| [Toolbelt](firmware/toolbelt/README.md) | Boot manager: keeps the firmwares below on the board as files on a USB drive, and starts the one chosen from a menu or with the BOOT button; install with toolbelt.uf2 |
 | test\_gpio | Test for GPIO and ADC |
 | test\_usb\_host | Test for USB host port |
 | BASIC | [Machdyne BASIC](https://github.com/machdyne/basic) |
