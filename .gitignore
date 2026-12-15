@@ -24,10 +24,6 @@ generated/
 *.uf2
 !/firmware/*.uf2
 
-# Toolbelt's host tests and emulator test
-firmware/toolbelt/test/tb_test
-firmware/toolbelt/test/mkimage
-firmware/toolbelt/test/emu/rp2040js/
 node_modules/
 
 # editors and systems
