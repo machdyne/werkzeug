@@ -22,6 +22,7 @@ The firmware can be updated by pressing the RESET button while holding down the 
 | BASIC | [Machdyne BASIC](https://github.com/machdyne/basic) |
 | micropython | [Micropython](https://micropython.org/) |
 | [atio](https://github.com/machdyne/atio) | AT command set for controlling GPIO over USB CDC |
+| [machprog](https://github.com/machdyne/machprog) | Programmer for Machdyne modules and computers | 
 | [dev\_musli](https://github.com/machdyne/musli/tree/main/firmware/dev_musli) | Firmware for using Werkzeug with [ldprog](https://github.com/machdyne/ldprog) |
 | [pico-dirtyJtag](https://github.com/machdyne/pico-dirtyJtag) | JTAG firmware |
 
